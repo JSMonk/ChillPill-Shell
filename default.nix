@@ -51,7 +51,7 @@ nusgmon = pkgs.stdenv.mkDerivation {
 in
 pkgs.stdenv.mkDerivation rec {
   pname = "chillpill-shell";
-  version = "0.1.0";
+  version = "0.1.1";
 
   src = ./.;
 
@@ -118,6 +118,12 @@ pkgs.stdenv.mkDerivation rec {
       --set QT_PLUGIN_PATH "${qtPluginPath}" \
       --set LD_LIBRARY_PATH "$out/lib/qt6/qml/PillBackend" \
       --prefix PATH : ${pkgs.lib.makeBinPath runtimeDeps}
+
+    wrapProgram $out/bin/chillpill-lock \
+      --set QML_IMPORT_PATH "$out/lib/qt6/qml:${qmlImportPath}"
+      --set QT_PLUGIN_PATH "${qtPluginPath}" \
+      --set LD_LIBRARY_PATH "$out/lib/qt6/qml/PillBackend" \
+      --prefix PATH : ${pkgs.lib.makeBinPath runtimeDeps} \
   '';
 
   meta = with pkgs.lib; {
