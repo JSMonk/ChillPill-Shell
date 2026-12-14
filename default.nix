@@ -105,9 +105,9 @@ pkgs.stdenv.mkDerivation rec {
       substituteInPlace "$f" --replace '/usr/share/chillpill-shell' "$out/share/chillpill-shell"
     done
 
-    install -Dm644 $src/chillpill.desktop $out/share/applications/chillpill.desktop
-    substituteInPlace $out/share/applications/chillpill.desktop \
-      --replace 'Exec=chillpill-shell' "Exec=$out/bin/chillpill-shell"
+    install -Dm755 $src/lockscreen.sh $out/bin/chillpill-lock
+    substituteInPlace $out/bin/chillpill-lock \
+      --replace '/usr/share/chillpill-shell' "$out/share/chillpill-shell"
 
     runHook postInstall
   '';
