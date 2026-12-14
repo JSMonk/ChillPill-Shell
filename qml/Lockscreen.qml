@@ -523,7 +523,8 @@ Scope {
                 // started earlier would just play out behind a black screen
                 Timer {
                     interval: 40
-                    running: lockSurface.visible
+                    running: true// lockSurface.visible
+                    repeat: false
                     onTriggered: scene.arm()
                 }
 
