@@ -128,77 +128,26 @@ Scope {
         onTriggered: root.refreshWeather()
     }
 
-    // ---------- idle dim: drop the backlight after N idle seconds, wake on input ----------
-    property int savedBrightness: -1
-    property bool dimmed: false
-    property int lastBright: -1
-    readonly property int dimTarget: Math.max(1, Math.round(savedBrightness * Config.lockscreenIdleDimTo / 100))
+    // ---------- idle sleep: suspend after N idle seconds, wake on input ----------
+    property bool idleSleepTriggered: false
 
-    // smooth backlight transitions: direct sysfs/logind writes on a timer
-    property int dimDuration: 1400
-    property int wakeDuration: 500
-
-    Timer {
-        id: brightAnim
-        interval: 80
-        repeat: true
-        running: false
-        property int fromV: 0
-        property int toV: 0
-        property int durationMs: 1
-        property real progress: 0
-        onTriggered: {
-            progress = Math.min(1, progress + interval / durationMs);
-            const e = progress < 0.5 ? 2 * progress * progress
-                : 1 - Math.pow(-2 * progress + 2, 2) / 2;   // easeInOutQuad
-            const v = Math.round(fromV + (toV - fromV) * e);
-            if (v !== root.lastBright) {
-                root.lastBright = v;
-                BrightnessMonitor.setBrightness(v);
-            }
-            if (progress >= 1)
-                stop();
-        }
-    }
-
-    function startBrightAnim(fromV, toV, duration) {
-        brightAnim.fromV = fromV;
-        brightAnim.toV = toV;
-        brightAnim.durationMs = duration;
-        brightAnim.progress = 0;
-        brightAnim.restart();
-    }
-
-    function dimScreen() {
-        if (Config.lockscreenIdleDim <= 0 || root.dimmed)
+    function sleepScreen() {
+        if (idleSleepTriggered)
             return;
-        const v = BrightnessMonitor.brightness
-        if (v <= 0)
-            return
-        root.savedBrightness = v
-        root.lastBright = v
-        root.dimmed = true
-        startBrightAnim(v, root.dimTarget, dimDuration)
-    }
-
-    function wakeScreen() {
-        if (!root.dimmed)
-            return;
-        root.dimmed = false;
-        if (root.savedBrightness > 0)
-            startBrightAnim(root.lastBright, root.savedBrightness, wakeDuration)
+        idleSleepTriggered = true;
+        Quickshell.execDetached(["bash", "-c", "systemctl suspend"])
     }
 
     function activity() {
-        idleDim.restart();
-        wakeScreen();
+        idleSleepTriggered = false;
+        idleSleep.restart();
     }
 
     Timer {
-        id: idleDim
+        id: idleSleep
         interval: Math.max(1, Config.lockscreenIdleDim) * 1000
         running: sessionLock.locked && Config.lockscreenIdleDim > 0 && !root.unlocking
-        onTriggered: root.dimScreen()
+        onTriggered: root.sleepScreen()
     }
 
     // ---------- shared state (all monitors) ----------
@@ -499,11 +448,11 @@ Scope {
                 failReset.stop();
                 refreshFailTally();
                 wpFile.reload();
-                wakeScreen();
+                activity();
                 if (root.showBattery && !batProc.running)
                     batProc.running = true;
             } else {
-                wakeScreen();
+                activity();
             }
         }
 

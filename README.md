@@ -223,6 +223,9 @@ so these existing options apply: `displayPicture`, `textFontFamily`, `nerdFontFa
 the suspend / restart / shutdown buttons on the card. Turn it off on shared machines so nobody at the lock screen can
 shut the box down with your work still unsaved.
 
+`lockscreenIdleDim` (default `3`, **System -> Lockscreen idle sleep**) suspends the session after the given number of idle
+seconds while the lockscreen is up.
+
 `lockscreenMedia` (default `true`, **System -> Lockscreen media player**) drops the regular media player card into the
 clock box under the greeting - the control center uses, with cover art, seekable
 progress bar and working prev / play-pause / next.

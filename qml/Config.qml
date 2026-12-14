@@ -61,9 +61,9 @@ Singleton {
       property bool lockscreenPowerActions: true
       // media player strip on the lockscreen card (hidden when nothing plays)
       property bool lockscreenMedia: true
-      // dim the backlight after N idle seconds on the lockscreen (0 = off)
+      // suspend after N idle seconds on the lockscreen (0 = off)
       property int lockscreenIdleDim: 3
-      // idle dim target as a percent of the current backlight level
+      // retained for compatibility with old configs; no longer used
       property int lockscreenIdleDimTo: 25
       property int maxVolume: 100
       property bool separatePreviewTabTypes: true
