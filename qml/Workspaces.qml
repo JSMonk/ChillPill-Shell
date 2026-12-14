@@ -42,7 +42,9 @@ RowLayout {
       // clickable text buttons
       MouseArea {
         anchors.fill: parent
-        onClicked: Hyprland.dispatch("hl.dsp.focus({ workspace = " + (wsButton.index + 1 + "})"))
+        // classic dispatcher syntax: the Lua form (hl.dsp.focus) only works
+        // when Hyprland runs a hyprland.lua config, not a hyprland.conf one
+        onClicked: Hyprland.dispatch("workspace " + (wsButton.index + 1))
         cursorShape: Qt.PointingHandCursor
       }
     }
