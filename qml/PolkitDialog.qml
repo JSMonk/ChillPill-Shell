@@ -173,6 +173,16 @@ Item {
       Qt.callLater(root.refocus)
     }
 
+    function onIsCompletedChanged() {
+        console.log("polkit: isCompleted =", agent.flow.isCompleted)
+        if (agent.flow.isCompleted) root.finish()
+    }
+
+    function onIsCancelledChanged() {
+        console.log("polkit: isCancelled =", agent.flow.isCancelled)
+        if (agent.flow.isCancelled) root.finish()
+    }
+
     function onInputPromptChanged() {
       root.syncFromFlow()
     }
@@ -218,7 +228,7 @@ Item {
     onClicked: root.refocus()
 
     // Escape must cancel even when focus sits elsewhere inside the dialog.
-    Keys.onEscapePressed: {
+    Keys.onEscapePressed: event => {
       root.cancelRequest()
       event.accepted = true
     }
