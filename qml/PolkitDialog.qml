@@ -26,7 +26,6 @@ PanelWindow {
   readonly property real contentPad: 18 * Config.dpiScale
   readonly property real fieldHeight: 40 * Config.dpiScale
 
-  anchors.fill: parent
   color: "transparent"
   visible: dialogVisible
   exclusionMode: ExclusionMode.Ignore
