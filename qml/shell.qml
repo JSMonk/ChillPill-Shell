@@ -647,7 +647,7 @@ ShellRoot {
                   : activeOsd === "timer" ? osdHeight
                   : activeOsd === "volume" ? osdHeight
                   : activeOsd === "brightness" ? osdHeight
-                  : polkitDialogOpen ? 102
+                  : polkitDialogOpen ? 128
                   : (notificationModule.active && !notifFullscreenMode) ? 60
                   : powerMenu ? 102
                   : wifiPanelOpen ? wifiPanelHeight
@@ -1053,7 +1053,12 @@ ShellRoot {
               id: polkitDialogLoader
               anchors.fill: parent
               active: box.polkitDialogOpen
-              asynchronous: true
+              // Synchronous on purpose: PolkitDialog is a small component and
+              // polkit starts its request timeout the moment the request
+              // arrives. An async Loader defers instantiation to the event
+              // loop, which burned seconds of that timeout before the first
+              // frame could appear.
+              asynchronous: false
               sourceComponent: PolkitDialog {
                   id: polkitDialog
               }
