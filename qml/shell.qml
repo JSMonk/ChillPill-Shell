@@ -629,9 +629,9 @@ ShellRoot {
                      : activeOsd === "timer" ? osdWidth
                      : activeOsd === "volume" ? osdWidth
                      : activeOsd === "brightness" ? osdWidth
+                     : polkitDialogOpen ? 350
                      : (notificationModule.active && !notifFullscreenMode) ? 326
                      : powerMenu ? 350
-                     : polkitDialogOpen ? 350
                      : controlCenter ? (wifiPanelOpen ? wifiPanelBoxWidth : bluetoothPanelOpen ? bluetoothPanelBoxWidth : ccBaseWidth)
                      : spotlight ? 328
                      : dashboard ? (dashboardLoader.item ? dashboardLoader.item.implicitWidth + 14 : 546)
@@ -646,9 +646,9 @@ ShellRoot {
                   : activeOsd === "timer" ? osdHeight
                   : activeOsd === "volume" ? osdHeight
                   : activeOsd === "brightness" ? osdHeight
+                  : polkitDialogOpen ? 102
                   : (notificationModule.active && !notifFullscreenMode) ? 60
                   : powerMenu ? 102
-                  : polkitDialogOpen ? 102
                   : wifiPanelOpen ? wifiPanelHeight
                   : bluetoothPanelOpen ? bluetoothPanelHeight
                   : controlCenter
@@ -665,21 +665,21 @@ ShellRoot {
                   : mediaPopupShown ? 94
                   : (row.implicitHeight * Config.pillScale) + (Config.pillNotch ? 4 : 0) + 14
 
-      readonly property real baseRadius: notificationModule.active ? 99
-        : cliphistOpen && cliphistPreviewing ? 33
-        : cliphistOpen ? 28
-        : wifiPanelOpen ? 25
-        : bluetoothPanelOpen ? 25
-        : controlCenter ? (notificationModule.notifications.length > 0 ? 27 : 26)
-        : spotlight ? 29
-        : dashboard ? 27
-        : themePicker ? 28
-        : wallpaperSwitcherOpen ? 30
-        : activeOsd !== "" ? 20
-        : powerMenu ? 22
-        : polkitDialogOpen ? 22
-        : mediaPopupShown ? 23
-        : 20 * Config.pillScale
+        readonly property real baseRadius: polkitDialogOpen ? 22
+                  : notificationModule.active ? 99
+                  : cliphistOpen && cliphistPreviewing ? 33
+                  : cliphistOpen ? 28
+                  : wifiPanelOpen ? 25
+                  : bluetoothPanelOpen ? 25
+                  : controlCenter ? (notificationModule.notifications.length > 0 ? 27 : 26)
+                  : spotlight ? 29
+                  : dashboard ? 27
+                  : themePicker ? 28
+                  : wallpaperSwitcherOpen ? 30
+                  : activeOsd !== "" ? 20
+                  : powerMenu ? 22
+                  : mediaPopupShown ? 23
+                  : 20 * Config.pillScale
 
       implicitWidth: baseWidth
       implicitHeight: baseHeight
@@ -867,7 +867,8 @@ ShellRoot {
                  && !notificationModule.active
                  && box.activeOsd === ""
                  && !box.controlCenter
-                 && !box.powerMenu ? 1 : 0
+                 && !box.powerMenu
+                 && !box.polkitDialogOpen ? 1 : 0
         visible: opacity > 0
 
         Behavior on opacity {
@@ -909,7 +910,8 @@ ShellRoot {
                  && !box.dashboard
                  && !box.cliphistOpen
                  && !box.spotlight
-                 && !box.powerMenu ? 1 : 0
+                 && !box.powerMenu
+                 && !box.polkitDialogOpen ? 1 : 0
         visible: opacity > 0
 
         Behavior on opacity {
@@ -951,7 +953,8 @@ ShellRoot {
                    && !box.controlCenter
                    && !box.dashboard
                    && !box.cliphistOpen
-                   && !box.powerMenu ? 1 : 0
+                   && !box.powerMenu
+                   && !box.polkitDialogOpen ? 1 : 0
           visible: opacity > 0
 
           Behavior on opacity {
@@ -989,7 +992,8 @@ ShellRoot {
                    && !box.dashboard
                    && !box.cliphistOpen
                    && !box.spotlight
-                   && !box.wallpaperSwitcherOpen ? 1 : 0
+                   && !box.wallpaperSwitcherOpen
+                   && !box.polkitDialogOpen ? 1 : 0
           visible: opacity > 0
 
           Behavior on opacity {
@@ -1034,20 +1038,8 @@ ShellRoot {
           anchors.centerIn: parent
           width: box.implicitWidth - 25
           height: box.implicitHeight - 18
-          opacity: box.polkitDialogOpen
-                   && !notificationModule.active
-                   && box.activeOsd === ""
-                   && !box.wifiPanelOpen
-                   && !box.bluetoothPanelOpen
-                   && !box.controlCenter
-                   && !box.dashboard
-                   && !box.cliphistOpen
-                   && !box.spotlight
-                   && !box.wallpaperSwitcherOpen
-                   && !box.themePicker
-                   && !box.powerMenu ? 1 : 0
+          opacity: box.polkitDialogOpen && box.activeOsd === "" ? 1 : 0
           visible: opacity > 0
-          z: 90
 
           Behavior on opacity {
               SequentialAnimation {
@@ -1087,6 +1079,7 @@ ShellRoot {
                    && !box.wallpaperSwitcherOpen
                    && !box.powerMenu
                    && !box.themePicker
+                   && !box.polkitDialogOpen
                    ? 1 : 0
           visible: opacity > 0
 
@@ -1105,7 +1098,7 @@ ShellRoot {
       Item {
         anchors.centerIn: parent
         width: box.implicitWidth - 24
-        opacity: box.controlCenter && box.activeOsd === "" && !notificationModule.active && !box.powerMenu && !box.wifiPanelOpen && !box.bluetoothPanelOpen ? 1 : 0
+        opacity: box.controlCenter && box.activeOsd === "" && !notificationModule.active && !box.powerMenu && !box.wifiPanelOpen && !box.bluetoothPanelOpen && !box.polkitDialogOpen ? 1 : 0
         visible: opacity > 0
         height: box.controlCenter && box.activeOsd === "" ? box.implicitHeight - 25 : 0
 
@@ -1130,7 +1123,8 @@ ShellRoot {
         height: box.wifiPanelOpen ? Math.max(0, box.height - 25) : 0
         opacity: box.wifiPanelOpen
                  && !notificationModule.active
-                 && box.activeOsd === "" ? 1 : 0
+                 && box.activeOsd === ""
+                 && !box.polkitDialogOpen ? 1 : 0
         // not "opacity > 0": an invisible item cannot take focus, and the panel
         // needs it for the escape/arrow/enter handlers
         visible: box.wifiPanelOpen
@@ -1163,7 +1157,8 @@ ShellRoot {
         height: box.bluetoothPanelOpen ? Math.max(0, box.height - 25) : 0
         opacity: box.bluetoothPanelOpen
                  && !notificationModule.active
-                 && box.activeOsd === "" ? 1 : 0
+                 && box.activeOsd === ""
+                 && !box.polkitDialogOpen ? 1 : 0
         // not "opacity > 0": an invisible item cannot take focus, and the panel
         // needs it for the escape/arrow/enter handlers
         visible: box.bluetoothPanelOpen
@@ -1197,7 +1192,8 @@ ShellRoot {
                  && !notificationModule.active
                  && box.activeOsd === ""
                  && !box.cliphistOpen
-                 && !box.powerMenu ? 1 : 0
+                 && !box.powerMenu
+                 && !box.polkitDialogOpen ? 1 : 0
         visible: opacity > 0
 
         Behavior on opacity {
@@ -1234,7 +1230,8 @@ ShellRoot {
         height: box.themePicker ? box.implicitHeight - 16 : 0
         opacity: box.themePicker
                  && !notificationModule.active
-                 && box.activeOsd === "" ? 1 : 0
+                 && box.activeOsd === ""
+                 && !box.polkitDialogOpen ? 1 : 0
         visible: opacity > 0
 
         Behavior on opacity {
