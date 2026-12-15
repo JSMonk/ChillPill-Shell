@@ -455,6 +455,7 @@ ShellRoot {
         || wallpaperSwitcherOpen
         || powerMenu
         || themePicker
+        || polkitDialogOpen
         || mediaPopupShown
         || (notificationModule.active && !notifFullscreenMode)
         || (activeOsd !== "")
