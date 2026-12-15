@@ -19,7 +19,7 @@ Item {
 
   signal finished()
 
-  readonly property bool dialogVisible: polkitAgent.isActive || closing || polkitAgent.isRegistered
+  readonly property bool dialogVisible: polkitAgent.isActive || closing
   readonly property real cardWidth: Math.min(380 * Config.dpiScale, Math.max(300 * Config.dpiScale, root.width - 2 * 24 * Config.dpiScale))
   readonly property real cardHeight: Math.min(236 * Config.dpiScale, Math.max(186 * Config.dpiScale, root.height - 2 * 24 * Config.dpiScale))
   readonly property real cardRadius: 22 * Config.dpiScale
@@ -126,7 +126,10 @@ Item {
     id: polkitAgent
     path: "/org/chillpill/PolkitAgent"
 
-    onAuthenticationRequestStarted: root.beginFlow()
+    onAuthenticationRequestStarted: {
+      box.polkitDialogOpen = true
+      root.beginFlow()
+    }
     onIsRegisteredChanged: {
       if (isRegistered)
         console.log("[Polkit] agent registered")

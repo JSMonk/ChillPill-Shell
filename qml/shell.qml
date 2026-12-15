@@ -256,7 +256,7 @@ ShellRoot {
   PanelWindow {
     id: panelWindow
     WlrLayershell.layer: WlrLayershell.Top
-    WlrLayershell.keyboardFocus: (box.wifiPanelOpen || box.bluetoothPanelOpen || box.cliphistOpen || box.dashboard || box.spotlight || box.wallpaperSwitcherOpen || box.themePicker || box.powerMenu || (polkitDialogLoader.item && polkitDialogLoader.item.dialogVisible) ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None)
+    WlrLayershell.keyboardFocus: (box.wifiPanelOpen || box.bluetoothPanelOpen || box.cliphistOpen || box.dashboard || box.spotlight || box.wallpaperSwitcherOpen || box.themePicker || box.powerMenu || box.polkitDialogOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None)
     implicitHeight: 885 * scale
     onScreenChanged: console.log("dpi:", screen.devicePixelRatio)
     property real scale: screen ? screen.devicePixelRatio : 1.0
@@ -536,6 +536,7 @@ ShellRoot {
       property bool wallpaperSwitcherOpen: false
       property bool cliphistPreviewing: false
       property bool powerMenu: false
+      property bool polkitDialogOpen: false
       property bool themePicker: false
       property string powerMenuInitialAction: ""
 
@@ -622,6 +623,7 @@ ShellRoot {
                      : activeOsd === "brightness" ? osdWidth
                      : (notificationModule.active && !notifFullscreenMode) ? 326
                      : powerMenu ? 350
+                     : polkitDialogOpen ? 350
                      : controlCenter ? (wifiPanelOpen ? wifiPanelBoxWidth : bluetoothPanelOpen ? bluetoothPanelBoxWidth : ccBaseWidth)
                      : spotlight ? 328
                      : dashboard ? (dashboardLoader.item ? dashboardLoader.item.implicitWidth + 14 : 546)
@@ -638,6 +640,7 @@ ShellRoot {
                   : activeOsd === "brightness" ? osdHeight
                   : (notificationModule.active && !notifFullscreenMode) ? 60
                   : powerMenu ? 102
+                  : polkitDialogOpen ? 102
                   : wifiPanelOpen ? wifiPanelHeight
                   : bluetoothPanelOpen ? bluetoothPanelHeight
                   : controlCenter
@@ -666,6 +669,7 @@ ShellRoot {
         : wallpaperSwitcherOpen ? 30
         : activeOsd !== "" ? 20
         : powerMenu ? 22
+        : polkitDialogOpen ? 22
         : mediaPopupShown ? 23
         : 20 * Config.pillScale
 
@@ -1022,9 +1026,18 @@ ShellRoot {
           anchors.centerIn: parent
           width: box.implicitWidth - 25
           height: box.implicitHeight - 18
-          opacity: polkitDialogLoader.item && polkitDialogLoader.item.dialogVisible
+          opacity: box.polkitDialogOpen
                    && !notificationModule.active
-                   && box.activeOsd === "" ? 1 : 0
+                   && box.activeOsd === ""
+                   && !box.wifiPanelOpen
+                   && !box.bluetoothPanelOpen
+                   && !box.controlCenter
+                   && !box.dashboard
+                   && !box.cliphistOpen
+                   && !box.spotlight
+                   && !box.wallpaperSwitcherOpen
+                   && !box.themePicker
+                   && !box.powerMenu ? 1 : 0
           visible: opacity > 0
           z: 90
 
@@ -1038,7 +1051,7 @@ ShellRoot {
           Loader {
               id: polkitDialogLoader
               anchors.fill: parent
-              active: true
+              active: box.polkitDialogOpen
               asynchronous: true
               sourceComponent: PolkitDialog {
                   id: polkitDialog
@@ -1048,9 +1061,8 @@ ShellRoot {
 
           Connections {
               target: polkitDialogLoader.item
-              function onDialogVisibleChanged() {
-                  if (polkitDialogLoader.item && polkitDialogLoader.item.dialogVisible)
-                      polkitDialogLoader.item.forceActiveFocus()
+              function onFinished() {
+                  box.polkitDialogOpen = false
               }
           }
       }
