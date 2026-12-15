@@ -647,7 +647,7 @@ ShellRoot {
                   : activeOsd === "timer" ? osdHeight
                   : activeOsd === "volume" ? osdHeight
                   : activeOsd === "brightness" ? osdHeight
-                  : polkitDialogOpen ? 200
+                  : polkitDialogOpen ? 215
                   : (notificationModule.active && !notifFullscreenMode) ? 60
                   : powerMenu ? 102
                   : wifiPanelOpen ? wifiPanelHeight

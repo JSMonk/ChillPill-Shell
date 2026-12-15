@@ -71,6 +71,16 @@ Item {
     Qt.callLater(refocus)
   }
 
+  function finish() {
+    closing = true
+    closeTimer.restart()
+    // Close the dialog immediately. The agent's isActive flag can lag the
+    // authenticationSucceeded / cancellation signals, and shell.qml keeps the
+    // pill expanded while polkitDialogOpen is set — so we cannot rely on the
+    // agent flipping back to inactive alone (the pill stayed stretched).
+    finished()
+  }
+
   function refocus() {
     if (!dialogVisible) return
     passwordInput.forceActiveFocus()
@@ -113,6 +123,8 @@ Item {
     onTriggered: {
       closing = false
       resetSnapshot()
+      // finished() drives shell.qml to clear polkitDialogOpen and collapse the
+      // pill, so it must fire exactly once per closed flow.
       finished()
     }
   }
@@ -135,10 +147,19 @@ Item {
 
     function onIsActiveChanged() {
       if (!agent) return
-      if (agent.isActive)
+      if (agent.isActive) {
         root.syncFromFlow()
-      else if (!root.closing)
-        root.resetSnapshot()
+      } else {
+        // Safety net: if the agent goes inactive without one of the flow
+        // signals reaching this dialog (which would leave polkitDialogOpen
+        // stuck true and the pill stretched), close anyway. finish() is a
+        // no-op once closing is already true.
+        if (root.closing) {
+          closeTimer.start()
+        } else if (!root.submitted) {
+          root.finish()
+        }
+      }
     }
   }
 
@@ -174,13 +195,12 @@ Item {
     }
 
     function onAuthenticationSucceeded() {
-      root.closing = true
-      closeTimer.restart()
+      root.syncFromFlow()
+      root.finish()
     }
 
     function onAuthenticationRequestCancelled() {
-      root.closing = true
-      closeTimer.restart()
+      root.finish()
     }
   }
 
@@ -193,6 +213,12 @@ Item {
     anchors.fill: parent
     enabled: true
     onClicked: root.refocus()
+
+    // Escape must cancel even when focus sits elsewhere inside the dialog.
+    Keys.onEscapePressed: {
+      root.cancelRequest()
+      event.accepted = true
+    }
   }
 
   Rectangle {
@@ -299,6 +325,13 @@ Item {
           cursorVisible: activeFocus && !root.submitted
           onTextEdited: root.errorFlash = false
           onAccepted: root.submitResponse()
+          // Handle Escape at the root so it works whether or not the TextInput
+          // itself holds focus (same pattern as WifiPanel.qml). The handler on
+          // the TextInput below stays as a belt-and-braces for focus there.
+          Keys.onEscapePressed: {
+            root.cancelRequest()
+            event.accepted = true
+          }
           Keys.onPressed: function(event) {
             if (event.key === Qt.Key_Escape) {
               root.cancelRequest()
