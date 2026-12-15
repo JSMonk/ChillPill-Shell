@@ -253,7 +253,7 @@ ShellRoot {
   readonly property var visualizerValues: cavaMonitor.values
   readonly property bool cavaAvailable: cavaMonitor.available
 
-  property var polkitAgent: PolkitAgent {
+  readonly property var polkitAgent: PolkitAgent {
       path: "/org/chillpill/PolkitAgent"
 
       onAuthenticationRequestStarted: {

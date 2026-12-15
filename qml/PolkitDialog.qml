@@ -19,7 +19,7 @@ Item {
 
   signal finished()
 
-  readonly property var agent: box.polkitAgent
+  readonly property var agent: shellRoot.polkitAgent
 
   readonly property bool dialogVisible: (agent && agent.isActive) || closing
   readonly property real cardWidth: Math.min(380 * Config.dpiScale, Math.max(300 * Config.dpiScale, root.width - 2 * 24 * Config.dpiScale))
@@ -124,22 +124,15 @@ Item {
     onTriggered: root.errorFlash = false
   }
 
-  // The agent itself is created once in shell.qml and published as
-  // box.polkitAgent — it must outlive this dialog, because polkit only
-  // delivers requests to an already-registered agent. This component used
-  // to own its PolkitAgent, but it is created on demand by the Loader in
-  // shell.qml, and that Loader only becomes active once a request arrives —
-  // a signal that can only fire if an agent is already registered. Chicken
-  // and egg: the agent was never created, so it never registered, so
-  // requests were rejected with "insufficient privileges" before any
-  // dialog could open.
+  // Watch the persistent agent for flow changes. shell.qml already opens the
+  // dialog on `authenticationRequestStarted`, so this watcher only syncs the
+  // snapshot on activation and resets it on deactivation — re-running the open
+  // flow here was both redundant and the source of a "no matching signal"
+  // warning when the agent was undefined at load time.
   Connections {
     id: agentWatcher
     target: agent
 
-    function onAuthenticationRequestStarted() {
-      root.beginFlow()
-    }
     function onIsActiveChanged() {
       if (!agent) return
       if (agent.isActive)
