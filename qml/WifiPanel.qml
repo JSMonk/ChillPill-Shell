@@ -60,6 +60,7 @@ Item {
 
   // row click + enter-to-connect
   function activate(ssid, connected, savedConnection, secure) {
+    if (WifiController.busy) return
     if (connected) { WifiController.disconnectCurrent(); return }
     if (savedConnection || !secure) { WifiController.connectToNetwork(ssid); return }
     passwordPromptSsid = ssid
@@ -762,6 +763,7 @@ Item {
               onEdited: (text) => wifiPanel.passwordDraft = text
 
               onSubmitted: (password) => {
+                if (WifiController.busy) return
                 WifiController.connectToNetwork(netRow.ssid, password)
                 wifiPanel.closePrompt()
               }
@@ -849,6 +851,46 @@ Item {
             color: Theme.fg4
             font { family: Theme.fontFamily; pixelSize: 12 }
           }
+        }
+      }
+
+      // asynchronous connection status / success message
+      Rectangle {
+        id: infoChip
+        readonly property bool open: WifiController.infoMessage.length > 0
+        Layout.fillWidth: true
+        Layout.preferredHeight: open ? infoText.implicitHeight + 14 : 0
+        visible: Layout.preferredHeight > 0.5
+        clip: true
+        radius: 14
+        color: Theme.bgD
+        opacity: open ? 1 : 0
+
+        Behavior on Layout.preferredHeight { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+        Behavior on opacity { NumberAnimation { duration: 180 } }
+
+        Text {
+          anchors.left: parent.left
+          anchors.leftMargin: 12
+          anchors.verticalCenter: parent.verticalCenter
+          text: "\uf05a" // nf-fa-info-circle
+          color: wifiPanel.accent
+          font { family: Theme.nerdFontFamily; pixelSize: 11 }
+        }
+
+        Text {
+          id: infoText
+          anchors.left: parent.left
+          anchors.right: parent.right
+          anchors.verticalCenter: parent.verticalCenter
+          anchors.leftMargin: 30
+          anchors.rightMargin: 12
+          text: WifiController.infoMessage
+          color: Theme.fg3
+          wrapMode: Text.Wrap
+          maximumLineCount: 2
+          elide: Text.ElideRight
+          font { family: Theme.fontFamily; pixelSize: 10 }
         }
       }
 

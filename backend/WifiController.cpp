@@ -6,6 +6,7 @@
 #include <QDBusContext>
 #include <QDBusInterface>
 #include <QDBusMetaType>
+#include <QDBusPendingCallWatcher>
 #include <QDBusReply>
 #include <QDBusVariant>
 #include <QMap>
@@ -14,6 +15,7 @@
 #include <QVariant>
 #include <QUuid>
 #include <algorithm>
+#include <functional>
 #include <utility>
 
 using ConnectionSettingsMap = WifiController::ConnectionSettingsMap;
@@ -325,6 +327,22 @@ WifiController::WifiController(QObject *parent)
     connect(&m_scanTimeoutTimer, &QTimer::timeout, this, [this]() {
         setScanningState(false);
         refreshNetworksInternal(false, true);
+    });
+
+    m_connectionTimeoutTimer.setSingleShot(true);
+    m_connectionTimeoutTimer.setInterval(30000);
+    connect(&m_connectionTimeoutTimer, &QTimer::timeout, this, [this]() {
+        if (m_connectingSsid.isEmpty())
+            return;
+
+        const QString target = m_connectingSsid;
+        m_connectingSsid.clear();
+        m_actionInProgress = false;
+        updateBusyState();
+        refreshStateInternal();
+        if (m_currentSsid != target) {
+            setErrorMessage(QStringLiteral("Timed out while connecting to %1.").arg(target));
+        }
     });
 
     QDBusConnection::systemBus().connect(
@@ -691,6 +709,9 @@ void WifiController::forgetNetwork(const QString &ssid) {
 }
 
 void WifiController::connectToNetwork(const QString &ssid, const QString &password) {
+    if (m_actionInProgress || !m_connectingSsid.isEmpty())
+        return;
+
     clearMessages();
 
     const QString trimmedSsid = ssid.trimmed();
@@ -723,6 +744,13 @@ void WifiController::connectToNetwork(const QString &ssid, const QString &passwo
     if (selectedNetwork->connected)
         return;
 
+    const QString accessPointPath = selectedNetwork->objectPath;
+    QString service;
+    QString path;
+    QString interfaceName;
+    QString methodName;
+    QList<QVariant> arguments;
+
     if (m_backendName == QLatin1String("iwd")) {
         const QString networkType = selectedNetwork->type.trimmed();
         if (networkType == QLatin1String("wep")) {
@@ -751,60 +779,132 @@ void WifiController::connectToNetwork(const QString &ssid, const QString &passwo
                 );
                 return;
             }
-            m_iwdPendingPassphrases.insert(selectedNetwork->objectPath, password);
+            // iwd may request the passphrase while the asynchronous Connect call is pending.
+            m_iwdPendingPassphrases.insert(accessPointPath, password);
         }
 
-        m_actionInProgress = true;
-        updateBusyState();
-
-        const QDBusMessage reply = callMethod(
-            kIwdService,
-            selectedNetwork->objectPath,
-            QString::fromLatin1(kIwdNetworkInterface),
-            QStringLiteral("Connect")
-        );
-
-        m_actionInProgress = false;
-        updateBusyState();
-        m_iwdPendingPassphrases.remove(selectedNetwork->objectPath);
-
-        if (reply.type() == QDBusMessage::ErrorMessage) {
-            if (reply.errorName().endsWith(QLatin1String(".NoAgent")) && !m_iwdAgentRegistrationError.isEmpty()) {
-                setErrorMessage(m_iwdAgentRegistrationError);
-            } else if (reply.errorName().endsWith(QLatin1String(".NotConfigured"))
-                    && networkType == QLatin1String("8021x")) {
-                setErrorMessage(QStringLiteral("This enterprise network still needs to be provisioned in iwd."));
-            } else {
-                setErrorMessage(errorTextForReply(reply, QStringLiteral("Unable to connect to the selected Wi-Fi network.")));
+        service = QString::fromLatin1(kIwdService);
+        path = accessPointPath;
+        interfaceName = QString::fromLatin1(kIwdNetworkInterface);
+        methodName = QStringLiteral("Connect");
+    } else {
+        if (selectedNetwork->savedConnection) {
+            const QString connectionPath = m_savedConnectionsBySsid.value(trimmedSsid);
+            if (!isValidPath(connectionPath)) {
+                setErrorMessage(QStringLiteral("Saved Wi-Fi connection details are unavailable."));
+                return;
             }
-            return;
-        }
 
-        setInfoMessage(QStringLiteral("Connecting to %1...").arg(trimmedSsid));
-        refreshStateInternal();
-        return;
+            const QString specificObjectPath = isValidPath(accessPointPath)
+                ? accessPointPath : QString::fromLatin1(kRootPath);
+            service = QString::fromLatin1(kNetworkManagerService);
+            path = QString::fromLatin1(kNetworkManagerPath);
+            interfaceName = QString::fromLatin1(kNetworkManagerInterface);
+            methodName = QStringLiteral("ActivateConnection");
+            arguments = {
+                QVariant::fromValue(QDBusObjectPath(connectionPath)),
+                QVariant::fromValue(QDBusObjectPath(m_wifiDevicePath)),
+                QVariant::fromValue(QDBusObjectPath(specificObjectPath))
+            };
+        } else {
+            if (!isValidPath(accessPointPath)) {
+                setErrorMessage(QStringLiteral("Selected network is no longer available."));
+                return;
+            }
+            if (selectedNetwork->secure && password.trimmed().isEmpty()) {
+                setErrorMessage(QStringLiteral("Enter a password first."));
+                return;
+            }
+
+            ConnectionSettingsMap settings;
+            QVariantMap connectionSection;
+            connectionSection.insert(QStringLiteral("id"), trimmedSsid);
+            connectionSection.insert(QStringLiteral("type"), QStringLiteral("802-11-wireless"));
+            connectionSection.insert(QStringLiteral("uuid"), QUuid::createUuid().toString(QUuid::WithoutBraces));
+            connectionSection.insert(QStringLiteral("autoconnect"), false);
+            settings.insert(QStringLiteral("connection"), connectionSection);
+
+            QVariantMap wirelessSection;
+            wirelessSection.insert(QStringLiteral("ssid"), QByteArray(trimmedSsid.toUtf8()));
+            wirelessSection.insert(QStringLiteral("mode"), QStringLiteral("infrastructure"));
+            settings.insert(QStringLiteral("802-11-wireless"), wirelessSection);
+
+            QVariantMap ipv4Section;
+            ipv4Section.insert(QStringLiteral("method"), QStringLiteral("auto"));
+            settings.insert(QStringLiteral("ipv4"), ipv4Section);
+
+            QVariantMap ipv6Section;
+            ipv6Section.insert(QStringLiteral("method"), QStringLiteral("auto"));
+            settings.insert(QStringLiteral("ipv6"), ipv6Section);
+
+            if (selectedNetwork->secure) {
+                QVariantMap securitySection;
+                securitySection.insert(QStringLiteral("key-mgmt"), QStringLiteral("wpa-psk"));
+                securitySection.insert(QStringLiteral("psk"), password);
+                settings.insert(QStringLiteral("802-11-wireless-security"), securitySection);
+            }
+
+            service = QString::fromLatin1(kNetworkManagerService);
+            path = QString::fromLatin1(kNetworkManagerPath);
+            interfaceName = QString::fromLatin1(kNetworkManagerInterface);
+            methodName = QStringLiteral("AddAndActivateConnection");
+            arguments = {
+                QVariant::fromValue(settings),
+                QVariant::fromValue(QDBusObjectPath(m_wifiDevicePath)),
+                QVariant::fromValue(QDBusObjectPath(accessPointPath))
+            };
+        }
     }
 
-    const QString accessPointPath = selectedNetwork->objectPath;
+    m_connectingSsid = trimmedSsid;
     m_actionInProgress = true;
     updateBusyState();
-
-    bool ok = false;
-    if (selectedNetwork->savedConnection) {
-        ok = activateSavedConnection(trimmedSsid, accessPointPath);
-    } else {
-        ok = addAndActivateConnection(trimmedSsid, accessPointPath, password, selectedNetwork->secure);
-    }
-
-    m_actionInProgress = false;
-    updateBusyState();
-
-    if (!ok)
-        return;
-
-    m_savedConnectionsDirty = true;
     setInfoMessage(QStringLiteral("Connecting to %1...").arg(trimmedSsid));
-    refreshStateInternal();
+
+    callMethodAsync(service, path, interfaceName, methodName, arguments,
+        [this, trimmedSsid, accessPointPath](const QDBusMessage &reply) {
+            m_actionInProgress = false;
+
+            if (m_backendName == QLatin1String("iwd"))
+                m_iwdPendingPassphrases.remove(accessPointPath);
+
+            if (reply.type() == QDBusMessage::ErrorMessage) {
+                m_connectionTimeoutTimer.stop();
+                m_connectingSsid.clear();
+                updateBusyState();
+
+                if (m_backendName == QLatin1String("iwd")
+                        && reply.errorName().endsWith(QLatin1String(".NoAgent"))
+                        && !m_iwdAgentRegistrationError.isEmpty()) {
+                    setErrorMessage(m_iwdAgentRegistrationError);
+                } else if (m_backendName == QLatin1String("iwd")
+                        && reply.errorName().endsWith(QLatin1String(".NotConfigured"))) {
+                    setErrorMessage(QStringLiteral("This network still needs to be provisioned in iwd."));
+                } else {
+                    setErrorMessage(errorTextForReply(
+                        reply, QStringLiteral("Unable to connect to the selected Wi-Fi network.")));
+                }
+                return;
+            }
+
+            // NetworkManager's activation reply means the request was accepted, not
+            // that the wireless link is already up. Keep busy until state refresh
+            // observes the requested SSID (or the timeout expires).
+            m_savedConnectionsDirty = true;
+            updateBusyState();
+            refreshStateInternal();
+
+            if (m_currentSsid == trimmedSsid) {
+                m_connectionTimeoutTimer.stop();
+                m_connectingSsid.clear();
+                updateBusyState();
+                setInfoMessage(QStringLiteral("Connected to %1.").arg(trimmedSsid));
+            } else {
+                // The D-Bus request has completed; now wait for the actual link state.
+                m_connectionTimeoutTimer.start();
+                setInfoMessage(QStringLiteral("Connecting to %1...").arg(trimmedSsid));
+            }
+        });
 }
 
 void WifiController::clearMessages() {
@@ -1786,6 +1886,27 @@ bool WifiController::setProperty(const QString &service, const QString &path, co
     return true;
 }
 
+void WifiController::callMethodAsync(
+    const QString &service,
+    const QString &path,
+    const QString &interfaceName,
+    const QString &methodName,
+    const QList<QVariant> &arguments,
+    std::function<void(const QDBusMessage &)> callback) {
+    QDBusMessage message = QDBusMessage::createMethodCall(service, path, interfaceName, methodName);
+    message.setArguments(arguments);
+
+    auto *watcher = new QDBusPendingCallWatcher(
+        QDBusConnection::systemBus().asyncCall(message, 120000), this);
+    connect(watcher, &QDBusPendingCallWatcher::finished, this,
+        [watcher, callback = std::move(callback)]() {
+            const QDBusMessage reply = watcher->reply();
+            watcher->deleteLater();
+            if (callback)
+                callback(reply);
+        });
+}
+
 QDBusMessage WifiController::callMethod(const QString &service, const QString &path, const QString &interfaceName, const QString &methodName, const QList<QVariant> &arguments) const {
     QDBusMessage message = QDBusMessage::createMethodCall(service, path, interfaceName, methodName);
     message.setArguments(arguments);
@@ -1860,6 +1981,15 @@ void WifiController::setCurrentSsid(const QString &currentSsid) {
 
     m_currentSsid = currentSsid;
     emit currentSsidChanged();
+
+    if (!m_connectingSsid.isEmpty() && m_currentSsid == m_connectingSsid) {
+        const QString connectedSsid = m_connectingSsid;
+        m_connectingSsid.clear();
+        m_connectionTimeoutTimer.stop();
+        updateBusyState();
+        setInfoMessage(QStringLiteral("Connected to %1.").arg(connectedSsid));
+    }
+
     updateStatusText();
 }
 
@@ -1896,7 +2026,7 @@ void WifiController::setUnsupportedReason(const QString &unsupportedReason) {
 }
 
 void WifiController::updateBusyState() {
-    setBusyState(m_actionInProgress || m_scanning);
+    setBusyState(m_actionInProgress || m_scanning || !m_connectingSsid.isEmpty());
 }
 
 void WifiController::updateStatusText() {

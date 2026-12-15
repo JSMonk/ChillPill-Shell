@@ -11,15 +11,13 @@
 #include <QTimer>
 #include <QVariant>
 #include <QVariantMap>
-
-class IwdAgent;
-
-#include <QObject>
+#include <QAbstractListModel>
 #include <QString>
 #include <QStringList>
-#include <QVariant>
-#include <QAbstractListModel>
 #include <QtQml/qqml.h>
+#include <functional>
+
+class IwdAgent;
 
 class WifiController final : public QObject {
     Q_OBJECT
@@ -119,6 +117,7 @@ private:
     QVariant getProperty(const QString &service, const QString &path, const QString &interfaceName, const QString &propertyName) const;
     bool setProperty(const QString &service, const QString &path, const QString &interfaceName, const QString &propertyName, const QVariant &value, QString *errorMessage = nullptr) const;
     QDBusMessage callMethod(const QString &service, const QString &path, const QString &interfaceName, const QString &methodName, const QList<QVariant> &arguments = {}) const;
+    void callMethodAsync(const QString &service, const QString &path, const QString &interfaceName, const QString &methodName, const QList<QVariant> &arguments, std::function<void(const QDBusMessage &)> callback);
 
     void setBackendName(const QString &backendName);
     void setSupported(bool supported);
@@ -149,6 +148,7 @@ private:
     QString m_infoMessage;
     QString m_errorMessage;
     QString m_currentSsid;
+    QString m_connectingSsid;
     int m_currentSignal = -1;
     int m_currentFrequency = -1;
     QString m_currentSecurity;
@@ -175,4 +175,5 @@ private:
     QTimer m_stateRefreshTimer;
     QTimer m_networkRefreshTimer;
     QTimer m_scanTimeoutTimer;
+    QTimer m_connectionTimeoutTimer;
 };
