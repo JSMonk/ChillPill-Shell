@@ -11,6 +11,7 @@ import QtQuick.Shapes
 import Quickshell.Widgets
 import Quickshell.Services.UPower
 import Quickshell.Services.Notifications
+import Quickshell.Services.Polkit
 import PillBackend
 
 ShellRoot {
@@ -1237,6 +1238,10 @@ ShellRoot {
   MprisModule { id: mprisModule; visible: false }
 
   CountdownModule { id: countdownModule; visible: false }
+
+  PolkitDialog {
+    id: polkitDialog
+  }
 
   NotificationServer {
     id: notifServer
