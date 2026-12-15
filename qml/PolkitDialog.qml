@@ -19,7 +19,9 @@ Item {
 
   signal finished()
 
-  readonly property bool dialogVisible: polkitAgent.isActive || closing
+  readonly property var agent: box.polkitAgent
+
+  readonly property bool dialogVisible: (agent && agent.isActive) || closing
   readonly property real cardWidth: Math.min(380 * Config.dpiScale, Math.max(300 * Config.dpiScale, root.width - 2 * 24 * Config.dpiScale))
   readonly property real cardHeight: Math.min(236 * Config.dpiScale, Math.max(186 * Config.dpiScale, root.height - 2 * 24 * Config.dpiScale))
   readonly property real cardRadius: 22 * Config.dpiScale
@@ -45,7 +47,7 @@ Item {
   }
 
   function syncFromFlow() {
-    const flow = polkitAgent.flow
+    const flow = agent ? agent.flow : null
     if (!flow) return
 
     currentMessage = String(flow.message || "Authentication is needed.")
@@ -75,7 +77,7 @@ Item {
   }
 
   function submitResponse() {
-    const flow = polkitAgent.flow
+    const flow = agent ? agent.flow : null
     if (!flow || !flow.isResponseRequired || submitted)
       return
 
@@ -87,7 +89,7 @@ Item {
   }
 
   function cancelRequest() {
-    const flow = polkitAgent.flow
+    const flow = agent ? agent.flow : null
     passwordInput.text = ""
     submitted = false
     closing = true
@@ -122,22 +124,25 @@ Item {
     onTriggered: root.errorFlash = false
   }
 
-  PolkitAgent {
-    id: polkitAgent
-    path: "/org/chillpill/PolkitAgent"
+  // The agent itself is created once in shell.qml and published as
+  // box.polkitAgent — it must outlive this dialog, because polkit only
+  // delivers requests to an already-registered agent. This component used
+  // to own its PolkitAgent, but it is created on demand by the Loader in
+  // shell.qml, and that Loader only becomes active once a request arrives —
+  // a signal that can only fire if an agent is already registered. Chicken
+  // and egg: the agent was never created, so it never registered, so
+  // requests were rejected with "insufficient privileges" before any
+  // dialog could open.
+  Connections {
+    id: agentWatcher
+    target: agent
 
-    onAuthenticationRequestStarted: {
-      box.polkitDialogOpen = true
+    function onAuthenticationRequestStarted() {
       root.beginFlow()
     }
-    onIsRegisteredChanged: {
-      if (isRegistered)
-        console.log("[Polkit] agent registered")
-      else
-        console.warn("[Polkit] agent not registered; another agent may be running")
-    }
-    onIsActiveChanged: {
-      if (isActive)
+    function onIsActiveChanged() {
+      if (!agent) return
+      if (agent.isActive)
         root.syncFromFlow()
       else if (!root.closing)
         root.resetSnapshot()
@@ -145,11 +150,11 @@ Item {
   }
 
   Connections {
-    target: polkitAgent.flow
+    target: agent ? agent.flow : null
 
     function onIsResponseRequiredChanged() {
       root.syncFromFlow()
-      if (!polkitAgent.flow || !polkitAgent.flow.isResponseRequired)
+      if (!agent || !agent.flow || !agent.flow.isResponseRequired)
         passwordInput.text = ""
       Qt.callLater(root.refocus)
     }

@@ -253,6 +253,14 @@ ShellRoot {
   readonly property var visualizerValues: cavaMonitor.values
   readonly property bool cavaAvailable: cavaMonitor.available
 
+  property var polkitAgent: PolkitAgent {
+      path: "/org/chillpill/PolkitAgent"
+
+      onAuthenticationRequestStarted: {
+          box.polkitDialogOpen = true
+      }
+  }
+
   PanelWindow {
     id: panelWindow
     WlrLayershell.layer: WlrLayershell.Top
