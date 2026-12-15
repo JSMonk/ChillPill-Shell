@@ -190,16 +190,19 @@ Item {
     }
 
     function onAuthenticationFailed() {
+      console.log("polkit: Authentication failed")
       root.syncFromFlow()
       root.triggerFailureFeedback()
     }
 
     function onAuthenticationSucceeded() {
+      console.log("polkit: Authentication succeed")
       root.syncFromFlow()
       root.finish()
     }
 
     function onAuthenticationRequestCancelled() {
+      console.log("polkit: Authentication cancelled")
       root.finish()
     }
   }
