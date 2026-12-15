@@ -256,7 +256,7 @@ ShellRoot {
   PanelWindow {
     id: panelWindow
     WlrLayershell.layer: WlrLayershell.Top
-    WlrLayershell.keyboardFocus: (box.wifiPanelOpen || box.bluetoothPanelOpen || box.cliphistOpen || box.dashboard || box.spotlight || box.wallpaperSwitcherOpen || box.themePicker || box.powerMenu ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None)
+    WlrLayershell.keyboardFocus: (box.wifiPanelOpen || box.bluetoothPanelOpen || box.cliphistOpen || box.dashboard || box.spotlight || box.wallpaperSwitcherOpen || box.themePicker || box.powerMenu || (polkitDialogLoader.item && polkitDialogLoader.item.dialogVisible) ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None)
     implicitHeight: 885 * scale
     onScreenChanged: console.log("dpi:", screen.devicePixelRatio)
     property real scale: screen ? screen.devicePixelRatio : 1.0
@@ -1017,6 +1017,44 @@ ShellRoot {
           }
       }
 
+      // polkit popup
+      Item {
+          anchors.centerIn: parent
+          width: box.implicitWidth - 25
+          height: box.implicitHeight - 18
+          opacity: polkitDialogLoader.item && polkitDialogLoader.item.dialogVisible
+                   && !notificationModule.active
+                   && box.activeOsd === "" ? 1 : 0
+          visible: opacity > 0
+          z: 90
+
+          Behavior on opacity {
+              SequentialAnimation {
+                  PauseAnimation { duration: 15 }
+                  NumberAnimation { duration: 150; easing.type: Easing.OutExpo }
+              }
+          }
+
+          Loader {
+              id: polkitDialogLoader
+              anchors.fill: parent
+              active: true
+              asynchronous: true
+              sourceComponent: PolkitDialog {
+                  id: polkitDialog
+              }
+              onLoaded: item.forceActiveFocus()
+          }
+
+          Connections {
+              target: polkitDialogLoader.item
+              function onDialogVisibleChanged() {
+                  if (polkitDialogLoader.item && polkitDialogLoader.item.dialogVisible)
+                      polkitDialogLoader.item.forceActiveFocus()
+              }
+          }
+      }
+
       // media popup
       Item {
           anchors.fill: parent
@@ -1238,10 +1276,6 @@ ShellRoot {
   MprisModule { id: mprisModule; visible: false }
 
   CountdownModule { id: countdownModule; visible: false }
-
-  PolkitDialog {
-    id: polkitDialog
-  }
 
   NotificationServer {
     id: notifServer
