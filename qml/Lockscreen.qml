@@ -628,6 +628,7 @@ Scope {
 
                     HoverHandler {
                         onPointChanged: {
+                            root.activity();
                             if (scene.width <= 0 || scene.height <= 0)
                                 return;
                             wallpaperImg.px = point.scenePosition.x / scene.width - 0.7;
