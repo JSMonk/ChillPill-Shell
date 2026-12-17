@@ -1090,7 +1090,7 @@ ShellRoot {
               active: box.keyboardLayoutOpen
               asynchronous: true
 
-              sourceComponent: KeyboardLayout {
+              sourceComponent: LanguagePicker {
                   shown: box.keyboardLayoutOpen
               }
 
