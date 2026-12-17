@@ -181,7 +181,7 @@ Item {
                 required property int index
 
                 implicitWidth: 38
-                implicitHeight: 34
+                implicitHeight: 30
                 radius: 9
                 color: index === root.activeLayoutIndex ? Theme.bg4 : (mouseArea.containsMouse ? Theme.bg2 : Theme.bg2)
                 border.width: index === root.activeLayoutIndex ? 1.5 : 0.5
