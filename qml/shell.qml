@@ -17,6 +17,26 @@ import PillBackend
 ShellRoot {
   id: shellRoot
 
+  // Keep the keyboard layout panel open while the Super key is held.
+  // Hyprland's activelayout event fires after the layout actually changes.
+  Connections {
+    target: Hyprland
+    function onRawEvent(event) {
+      if (event.name !== "activelayout") return
+      box.keyboardLayoutOpen = true
+    }
+  }
+
+  // Keep the keyboard layout panel open while the Super key is held.
+  // Hyprland's activelayout event fires after the layout actually changes.
+  Connections {
+    target: Hyprland
+    function onRawEvent(event) {
+      if (event.name !== "activelayout") return
+      box.keyboardLayoutOpen = true
+    }
+  }
+
   IpcHandler {
       target: "cliphist"
       function toggle(): void { box.keyboardLayoutOpen = false; box.controlCenter = false; box.dashboard = false; box.cliphistOpen = !box.cliphistOpen; box.spotlight = false; box.wallpaperSwitcherOpen = false; box.powerMenu = false; box.themePicker = false }
@@ -1072,7 +1092,6 @@ ShellRoot {
 
               sourceComponent: KeyboardLayout {
                   shown: box.keyboardLayoutOpen
-                  onCloseRequested: box.keyboardLayoutOpen = false
               }
 
               onLoaded: item.forceActiveFocus()
