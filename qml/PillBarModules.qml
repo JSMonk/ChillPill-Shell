@@ -12,6 +12,7 @@ Row {
            && !box.controlCenter
            && !box.dashboard
            && !box.powerMenu
+           && !box.keyboardLayoutOpen
            && box.activeOsd === ""
            && !box.wallpaperSwitcherOpen
            && !box.themePicker
