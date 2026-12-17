@@ -27,16 +27,6 @@ ShellRoot {
     }
   }
 
-  // Keep the keyboard layout panel open while the Super key is held.
-  // Hyprland's activelayout event fires after the layout actually changes.
-  Connections {
-    target: Hyprland
-    function onRawEvent(event) {
-      if (event.name !== "activelayout") return
-      box.keyboardLayoutOpen = true
-    }
-  }
-
   IpcHandler {
       target: "cliphist"
       function toggle(): void { box.keyboardLayoutOpen = false; box.controlCenter = false; box.dashboard = false; box.cliphistOpen = !box.cliphistOpen; box.spotlight = false; box.wallpaperSwitcherOpen = false; box.powerMenu = false; box.themePicker = false }
@@ -319,7 +309,7 @@ ShellRoot {
   PanelWindow {
     id: panelWindow
     WlrLayershell.layer: WlrLayershell.Top
-    WlrLayershell.keyboardFocus: (box.wifiPanelOpen || box.bluetoothPanelOpen || box.cliphistOpen || box.dashboard || box.spotlight || box.wallpaperSwitcherOpen || box.themePicker || box.powerMenu || box.keyboardLayoutOpen || box.polkitDialogOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None)
+    WlrLayershell.keyboardFocus: (box.wifiPanelOpen || box.bluetoothPanelOpen || box.cliphistOpen || box.dashboard || box.spotlight || box.wallpaperSwitcherOpen || box.themePicker || box.powerMenu || box.polkitDialogOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None)
     implicitHeight: 885 * scale
     onScreenChanged: console.log("dpi:", screen.devicePixelRatio)
     property real scale: screen ? screen.devicePixelRatio : 1.0

@@ -183,7 +183,7 @@ Item {
                 implicitWidth: 38
                 implicitHeight: 34
                 radius: 9
-                color: index === root.activeLayoutIndex ? Theme.bg4 : (mouseArea.containsMouse ? Theme.bg2 : "transparent")
+                color: index === root.activeLayoutIndex ? Theme.bg4 : (mouseArea.containsMouse ? Theme.bg2 : Theme.bg2)
                 border.width: index === root.activeLayoutIndex ? 1.5 : 0.5
                 border.color: index === root.activeLayoutIndex ? Theme.accent : Theme.borderBg3
 
