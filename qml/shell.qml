@@ -19,74 +19,109 @@ ShellRoot {
 
   IpcHandler {
       target: "cliphist"
-      function toggle(): void { box.controlCenter = false; box.dashboard = false; box.cliphistOpen = !box.cliphistOpen; box.spotlight = false; box.wallpaperSwitcherOpen = false; box.powerMenu = false; box.themePicker = false }
-      function show(): void { box.controlCenter = false; box.dashboard = false; box.cliphistOpen = true; box.powerMenu = false; }
-      function hide(): void { box.cliphistOpen = false }
+      function toggle(): void { box.keyboardLayoutOpen = false; box.controlCenter = false; box.dashboard = false; box.cliphistOpen = !box.cliphistOpen; box.spotlight = false; box.wallpaperSwitcherOpen = false; box.powerMenu = false; box.themePicker = false }
+      function show(): void { box.keyboardLayoutOpen = false; box.controlCenter = false; box.dashboard = false; box.cliphistOpen = true; box.powerMenu = false; }
+      function hide(): void { box.keyboardLayoutOpen = false; box.cliphistOpen = false }
   }
 
   IpcHandler {
       target: "controlCenter"
-      function toggle(): void { box.controlCenter = !box.controlCenter; box.dashboard = false; box.cliphistOpen = false; box.spotlight = false; box.wallpaperSwitcherOpen = false; box.powerMenu = false; box.themePicker = false }
-      function show(): void { box.controlCenter = true; box.dashboard = false; box.cliphistOpen = false; box.powerMenu = false; }
-      function hide(): void { box.controlCenter = false }
+      function toggle(): void { box.keyboardLayoutOpen = false; box.controlCenter = !box.controlCenter; box.dashboard = false; box.cliphistOpen = false; box.spotlight = false; box.wallpaperSwitcherOpen = false; box.powerMenu = false; box.themePicker = false }
+      function show(): void { box.keyboardLayoutOpen = false; box.controlCenter = true; box.dashboard = false; box.cliphistOpen = false; box.powerMenu = false; }
+      function hide(): void { box.keyboardLayoutOpen = false; box.controlCenter = false }
   }
 
   IpcHandler {
       target: "dashboard"
-      function toggle(): void { box.controlCenter = false; box.dashboard = !box.dashboard; box.cliphistOpen = false; box.spotlight = false; box.wallpaperSwitcherOpen = false; box.powerMenu = false; box.themePicker = false }
-      function show(): void { box.controlCenter = false; box.dashboard = true; box.cliphistOpen = false; box.wallpaperSwitcherOpen = false; box.powerMenu = false; }
-      function hide(): void { box.dashboard = false }
+      function toggle(): void { box.keyboardLayoutOpen = false; box.controlCenter = false; box.dashboard = !box.dashboard; box.cliphistOpen = false; box.spotlight = false; box.wallpaperSwitcherOpen = false; box.powerMenu = false; box.themePicker = false }
+      function show(): void { box.keyboardLayoutOpen = false; box.controlCenter = false; box.dashboard = true; box.cliphistOpen = false; box.wallpaperSwitcherOpen = false; box.powerMenu = false; }
+      function hide(): void { box.keyboardLayoutOpen = false; box.dashboard = false }
   }
 
   // alias for spotlight
   IpcHandler {
     target: "appLauncher"
-    function toggle(): void { box.controlCenter = false; box.dashboard = false; box.cliphistOpen = false; box.spotlight = !box.spotlight; box.wallpaperSwitcherOpen = false; box.powerMenu = false; box.themePicker = false }
-    function show(): void { box.controlCenter = false; box.dashboard = false; box.cliphistOpen = false; box.spotlight = true; box.powerMenu = false; }
-    function hide(): void { box.spotlight = false; box.wallpaperSwitcherOpen = false }
+    function toggle(): void { box.keyboardLayoutOpen = false; box.controlCenter = false; box.dashboard = false; box.cliphistOpen = false; box.spotlight = !box.spotlight; box.wallpaperSwitcherOpen = false; box.powerMenu = false; box.themePicker = false }
+    function show(): void { box.keyboardLayoutOpen = false; box.controlCenter = false; box.dashboard = false; box.cliphistOpen = false; box.spotlight = true; box.powerMenu = false; }
+    function hide(): void { box.keyboardLayoutOpen = false; box.spotlight = false; box.wallpaperSwitcherOpen = false }
   }
 
   IpcHandler {
     target: "theme"
-    function toggle(): void { box.themePicker = !box.themePicker; box.controlCenter = false; box.dashboard = false; box.cliphistOpen = false; box.spotlight = false; box.wallpaperSwitcherOpen = false; box.powerMenu = false }
-    function show(): void { box.themePicker = true; box.controlCenter = false; box.dashboard = false; box.cliphistOpen = false; box.spotlight = false; box.wallpaperSwitcherOpen = false; box.powerMenu = false }
-    function hide(): void { box.themePicker = false }
-    function apply(name: string): void { Theme.applyTheme(name) }
+    function toggle(): void { box.keyboardLayoutOpen = false; box.themePicker = !box.themePicker; box.controlCenter = false; box.dashboard = false; box.cliphistOpen = false; box.spotlight = false; box.wallpaperSwitcherOpen = false; box.powerMenu = false }
+    function show(): void { box.keyboardLayoutOpen = false; box.themePicker = true; box.controlCenter = false; box.dashboard = false; box.cliphistOpen = false; box.spotlight = false; box.wallpaperSwitcherOpen = false; box.powerMenu = false }
+    function hide(): void { box.keyboardLayoutOpen = false; box.themePicker = false }
+    function apply(name: string): void { box.keyboardLayoutOpen = false;  Theme.applyTheme(name) }
   }
 
   IpcHandler {
     target: "spotlight"
-    function toggle(): void { box.controlCenter = false; box.dashboard = false; box.cliphistOpen = false; box.spotlight = !box.spotlight; box.wallpaperSwitcherOpen = false; box.powerMenu = false; box.themePicker = false }
-    function show(): void { box.controlCenter = false; box.dashboard = false; box.cliphistOpen = false; box.spotlight = true; box.powerMenu = false; }
-    function hide(): void { box.spotlight = false; box.wallpaperSwitcherOpen = false }
+    function toggle(): void { box.keyboardLayoutOpen = false; box.controlCenter = false; box.dashboard = false; box.cliphistOpen = false; box.spotlight = !box.spotlight; box.wallpaperSwitcherOpen = false; box.powerMenu = false; box.themePicker = false }
+    function show(): void { box.keyboardLayoutOpen = false; box.controlCenter = false; box.dashboard = false; box.cliphistOpen = false; box.spotlight = true; box.powerMenu = false; }
+    function hide(): void { box.keyboardLayoutOpen = false; box.spotlight = false; box.wallpaperSwitcherOpen = false }
   }
 
   IpcHandler {
     target: "wallpaperSwitcher"
-    function toggle(): void { box.controlCenter = false; box.dashboard = false; box.cliphistOpen = false; box.spotlight = false; box.wallpaperSwitcherOpen = !box.wallpaperSwitcherOpen; box.powerMenu = false; box.themePicker = false }
-    function show(): void { box.controlCenter = false; box.dashboard = false; box.cliphistOpen = false; box.spotlight = false; box.wallpaperSwitcherOpen = true; box.powerMenu = false; }
-    function hide(): void { box.spotlight = false; box.wallpaperSwitcherOpen = false }
+    function toggle(): void { box.keyboardLayoutOpen = false; box.controlCenter = false; box.dashboard = false; box.cliphistOpen = false; box.spotlight = false; box.wallpaperSwitcherOpen = !box.wallpaperSwitcherOpen; box.powerMenu = false; box.themePicker = false }
+    function show(): void { box.keyboardLayoutOpen = false; box.controlCenter = false; box.dashboard = false; box.cliphistOpen = false; box.spotlight = false; box.wallpaperSwitcherOpen = true; box.powerMenu = false; }
+    function hide(): void { box.keyboardLayoutOpen = false; box.spotlight = false; box.wallpaperSwitcherOpen = false }
   }
 
   IpcHandler {
     target: "powerMenu"
-    function toggle(): void { box.controlCenter = false; box.dashboard = false; box.cliphistOpen = false; box.spotlight = false; box.wallpaperSwitcherOpen = false; box.powerMenu = !box.powerMenu; if (!box.powerMenu) box.powerMenuInitialAction = ""; box.themePicker = false }
-    function show(): void { box.controlCenter = false; box.dashboard = false; box.cliphistOpen = false; box.spotlight = false; box.wallpaperSwitcherOpen = false; box.powerMenu = true }
-    function hide(): void { box.powerMenu = false; box.powerMenuInitialAction = "" }
+    function toggle(): void { box.keyboardLayoutOpen = false; box.controlCenter = false; box.dashboard = false; box.cliphistOpen = false; box.spotlight = false; box.wallpaperSwitcherOpen = false; box.powerMenu = !box.powerMenu; if (!box.powerMenu) box.powerMenuInitialAction = ""; box.themePicker = false }
+    function show(): void { box.keyboardLayoutOpen = false; box.controlCenter = false; box.dashboard = false; box.cliphistOpen = false; box.spotlight = false; box.wallpaperSwitcherOpen = false; box.powerMenu = true }
+    function hide(): void { box.keyboardLayoutOpen = false; box.powerMenu = false; box.powerMenuInitialAction = "" }
+  }
+
+  IpcHandler {
+    target: "keyboardLayout"
+    function toggle(): void {
+      if (box.keyboardLayoutOpen) {
+        box.keyboardLayoutOpen = false
+      } else {
+        box.controlCenter = false
+        box.dashboard = false
+        box.cliphistOpen = false
+        box.spotlight = false
+        box.wallpaperSwitcherOpen = false
+        box.powerMenu = false
+        box.powerMenuInitialAction = ""
+        box.themePicker = false
+        box.wifiPanelOpen = false
+        box.bluetoothPanelOpen = false
+        box.keyboardLayoutOpen = true
+      }
+    }
+    function show(): void {
+      box.controlCenter = false
+      box.dashboard = false
+      box.cliphistOpen = false
+      box.spotlight = false
+      box.wallpaperSwitcherOpen = false
+      box.powerMenu = false
+      box.powerMenuInitialAction = ""
+      box.themePicker = false
+      box.wifiPanelOpen = false
+      box.bluetoothPanelOpen = false
+      box.keyboardLayoutOpen = true
+    }
+    function hide(): void { box.keyboardLayoutOpen = false }
   }
 
   IpcHandler {
     target: "wifiState"
-    function toggle(): void { box.dashboard = false; box.cliphistOpen = false; box.spotlight = false; box.wallpaperSwitcherOpen = false; box.powerMenu = false; box.bluetoothPanelOpen = false; box.wifiPanelOpen = !box.wifiPanelOpen; box.controlCenter = box.wifiPanelOpen; box.themePicker = false }
-    function show(): void { box.controlCenter = true; box.dashboard = false; box.cliphistOpen = false; box.spotlight = false; box.wallpaperSwitcherOpen = false; box.powerMenu = false; box.bluetoothPanelOpen = false; box.wifiPanelOpen = true }
-    function hide(): void { box.powerMenu = false; box.wifiPanelOpen = false }
+    function toggle(): void { box.keyboardLayoutOpen = false; box.dashboard = false; box.cliphistOpen = false; box.spotlight = false; box.wallpaperSwitcherOpen = false; box.powerMenu = false; box.bluetoothPanelOpen = false; box.wifiPanelOpen = !box.wifiPanelOpen; box.controlCenter = box.wifiPanelOpen; box.themePicker = false }
+    function show(): void { box.keyboardLayoutOpen = false; box.controlCenter = true; box.dashboard = false; box.cliphistOpen = false; box.spotlight = false; box.wallpaperSwitcherOpen = false; box.powerMenu = false; box.bluetoothPanelOpen = false; box.wifiPanelOpen = true }
+    function hide(): void { box.keyboardLayoutOpen = false; box.powerMenu = false; box.wifiPanelOpen = false }
   }
 
   IpcHandler {
     target: "bluetoothState"
-    function toggle(): void { box.dashboard = false; box.cliphistOpen = false; box.spotlight = false; box.wallpaperSwitcherOpen = false; box.powerMenu = false; box.wifiPanelOpen = false; box.bluetoothPanelOpen = !box.bluetoothPanelOpen; box.controlCenter = box.bluetoothPanelOpen; box.themePicker = false }
-    function show(): void { box.controlCenter = true; box.dashboard = false; box.cliphistOpen = false; box.spotlight = false; box.wallpaperSwitcherOpen = false; box.powerMenu = false; box.wifiPanelOpen = false; box.bluetoothPanelOpen = true }
-    function hide(): void { box.powerMenu = false; box.bluetoothPanelOpen = false }
+    function toggle(): void { box.keyboardLayoutOpen = false; box.dashboard = false; box.cliphistOpen = false; box.spotlight = false; box.wallpaperSwitcherOpen = false; box.powerMenu = false; box.wifiPanelOpen = false; box.bluetoothPanelOpen = !box.bluetoothPanelOpen; box.controlCenter = box.bluetoothPanelOpen; box.themePicker = false }
+    function show(): void { box.keyboardLayoutOpen = false; box.controlCenter = true; box.dashboard = false; box.cliphistOpen = false; box.spotlight = false; box.wallpaperSwitcherOpen = false; box.powerMenu = false; box.wifiPanelOpen = false; box.bluetoothPanelOpen = true }
+    function hide(): void { box.keyboardLayoutOpen = false; box.powerMenu = false; box.bluetoothPanelOpen = false }
   }
 
   function capitalize(str) {
@@ -264,7 +299,7 @@ ShellRoot {
   PanelWindow {
     id: panelWindow
     WlrLayershell.layer: WlrLayershell.Top
-    WlrLayershell.keyboardFocus: (box.wifiPanelOpen || box.bluetoothPanelOpen || box.cliphistOpen || box.dashboard || box.spotlight || box.wallpaperSwitcherOpen || box.themePicker || box.powerMenu || box.polkitDialogOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None)
+    WlrLayershell.keyboardFocus: (box.wifiPanelOpen || box.bluetoothPanelOpen || box.cliphistOpen || box.dashboard || box.spotlight || box.wallpaperSwitcherOpen || box.themePicker || box.powerMenu || box.keyboardLayoutOpen || box.polkitDialogOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None)
     implicitHeight: 885 * scale
     onScreenChanged: console.log("dpi:", screen.devicePixelRatio)
     property real scale: screen ? screen.devicePixelRatio : 1.0
@@ -454,6 +489,7 @@ ShellRoot {
         || spotlight
         || wallpaperSwitcherOpen
         || powerMenu
+        || keyboardLayoutOpen
         || themePicker
         || polkitDialogOpen
         || mediaPopupShown
@@ -545,6 +581,7 @@ ShellRoot {
       property bool wallpaperSwitcherOpen: false
       property bool cliphistPreviewing: false
       property bool powerMenu: false
+      property bool keyboardLayoutOpen: false
       property bool polkitDialogOpen: false
       property bool themePicker: false
       property string powerMenuInitialAction: ""
@@ -640,6 +677,7 @@ ShellRoot {
                      : (cliphistOpen && cliphistPreviewing) ? 400
                      : wallpaperSwitcherOpen ? 600
                      : cliphistOpen ? 440
+                     : keyboardLayoutOpen ? 150
                      : mediaPopupShown ? 335
                      : row.implicitWidth + (16 * Config.pillScale) + (Config.pillOnHover || !hovered ? 56 : 68) * Config.pillScale
 
@@ -650,6 +688,7 @@ ShellRoot {
                   : polkitDialogOpen ? 215
                   : (notificationModule.active && !notifFullscreenMode) ? 60
                   : powerMenu ? 102
+                  : keyboardLayoutOpen ? 45
                   : wifiPanelOpen ? wifiPanelHeight
                   : bluetoothPanelOpen ? bluetoothPanelHeight
                   : controlCenter
@@ -716,6 +755,12 @@ ShellRoot {
             return
           }
 
+          // clicking the pill outside the language choices closes the panel
+          if (box.keyboardLayoutOpen) {
+            box.keyboardLayoutOpen = false
+            return
+          }
+
           // restrict control center to only accept left click
           if (box.controlCenter) {
             if (mouse.button === Qt.LeftButton) {
@@ -756,6 +801,7 @@ ShellRoot {
 
           if (mouse.button === Qt.LeftButton) {
             console.log("Left click detected, opening control center")
+            box.keyboardLayoutOpen = false
             box.controlCenter = !box.controlCenter
             mediaAutoOpened = false
             box.spotlight = false
@@ -768,6 +814,7 @@ ShellRoot {
           if (mouse.button === Qt.MiddleButton) {
             console.log("Middle click detected, opening cliphist")
             mediaAutoOpened = false
+            box.keyboardLayoutOpen = false
             box.spotlight = false
             box.wallpaperSwitcherOpen = false
             box.powerMenu = false
@@ -778,6 +825,7 @@ ShellRoot {
           if (mouse.button === Qt.RightButton) {
               console.log("Right click detected, opening dashboard")
               mediaAutoOpened = false
+              box.keyboardLayoutOpen = false
               box.spotlight = false
               box.wallpaperSwitcherOpen = false
               box.powerMenu = false
@@ -865,6 +913,7 @@ ShellRoot {
         width: box.cliphistOpen ? box.implicitWidth - 16 : 0
         height: box.cliphistOpen ? box.implicitHeight - 16 : 0
         opacity: box.cliphistOpen
+                  && !box.keyboardLayoutOpen
                  && !notificationModule.active
                  && box.activeOsd === ""
                  && !box.controlCenter
@@ -905,6 +954,7 @@ ShellRoot {
         width: box.implicitWidth - 28
         height: box.wallpaperSwitcherOpen ? 280 : 0
         opacity: box.wallpaperSwitcherOpen
+                  && !box.keyboardLayoutOpen
                  && !notificationModule.active
                  && box.activeOsd === ""
                  && !box.controlCenter
@@ -949,6 +999,7 @@ ShellRoot {
           // height follows spotlight (shrinks with results)
           height: spotlightLoader.item ? spotlightLoader.item.height : 388
           opacity: box.spotlight
+                  && !box.keyboardLayoutOpen
                    && !notificationModule.active
                    && box.activeOsd === ""
                    && !box.controlCenter
@@ -981,6 +1032,53 @@ ShellRoot {
           }
       }
 
+      // keyboard layout panel
+      Item {
+          anchors.centerIn: parent
+          width: box.implicitWidth - 25
+          height: box.keyboardLayoutOpen ? box.implicitHeight - 12 : 0
+
+          opacity: box.keyboardLayoutOpen
+                   && !box.themePicker
+                   && !box.wallpaperSwitcherOpen
+                   && !box.spotlight
+                   && !notificationModule.active
+                   && box.activeOsd === ""
+                   && !box.controlCenter
+                   && !box.dashboard
+                   && !box.cliphistOpen
+                   && !box.powerMenu
+                   && !box.polkitDialogOpen ? 1 : 0
+
+          visible: opacity > 0
+
+          Behavior on opacity {
+              SequentialAnimation {
+                  PauseAnimation {
+                      duration: box.keyboardLayoutOpen ? 15 : 0
+                  }
+                  NumberAnimation {
+                      duration: 150
+                      easing.type: Easing.OutExpo
+                  }
+              }
+          }
+
+          Loader {
+              id: keyboardLayoutLoader
+              anchors.fill: parent
+              active: box.keyboardLayoutOpen
+              asynchronous: true
+
+              sourceComponent: KeyboardLayout {
+                  shown: box.keyboardLayoutOpen
+                  onCloseRequested: box.keyboardLayoutOpen = false
+              }
+
+              onLoaded: item.forceActiveFocus()
+          }
+      }
+
       // power menu
       Item {
           anchors.centerIn: parent
@@ -993,6 +1091,7 @@ ShellRoot {
                    && !box.dashboard
                    && !box.cliphistOpen
                    && !box.spotlight
+                   && !box.keyboardLayoutOpen
                    && !box.wallpaperSwitcherOpen
                    && !box.polkitDialogOpen ? 1 : 0
           visible: opacity > 0
@@ -1039,7 +1138,7 @@ ShellRoot {
           anchors.centerIn: parent
           width: box.implicitWidth - 25
           height: box.implicitHeight - 18
-          opacity: box.polkitDialogOpen && box.activeOsd === "" ? 1 : 0
+          opacity: box.polkitDialogOpen && !box.keyboardLayoutOpen && box.activeOsd === "" ? 1 : 0
           visible: opacity > 0
 
           Behavior on opacity {
@@ -1081,6 +1180,7 @@ ShellRoot {
                    && !box.controlCenter
                    && !box.cliphistOpen
                    && !box.dashboard
+                   && !box.keyboardLayoutOpen
                    && !box.spotlight
                    && !box.wallpaperSwitcherOpen
                    && !box.powerMenu
@@ -1104,7 +1204,7 @@ ShellRoot {
       Item {
         anchors.centerIn: parent
         width: box.implicitWidth - 24
-        opacity: box.controlCenter && box.activeOsd === "" && !notificationModule.active && !box.powerMenu && !box.wifiPanelOpen && !box.bluetoothPanelOpen && !box.polkitDialogOpen ? 1 : 0
+        opacity: box.controlCenter && box.activeOsd === "" && !notificationModule.active && !box.keyboardLayoutOpen && !box.powerMenu && !box.wifiPanelOpen && !box.bluetoothPanelOpen && !box.polkitDialogOpen ? 1 : 0
         visible: opacity > 0
         height: box.controlCenter && box.activeOsd === "" ? box.implicitHeight - 25 : 0
 
@@ -1128,6 +1228,7 @@ ShellRoot {
         width: Math.max(0, box.width - 35)
         height: box.wifiPanelOpen ? Math.max(0, box.height - 25) : 0
         opacity: box.wifiPanelOpen
+                 && !box.keyboardLayoutOpen
                  && !notificationModule.active
                  && box.activeOsd === ""
                  && !box.polkitDialogOpen ? 1 : 0
@@ -1162,6 +1263,7 @@ ShellRoot {
         width: Math.max(0, box.width - 35)
         height: box.bluetoothPanelOpen ? Math.max(0, box.height - 25) : 0
         opacity: box.bluetoothPanelOpen
+                 && !box.keyboardLayoutOpen
                  && !notificationModule.active
                  && box.activeOsd === ""
                  && !box.polkitDialogOpen ? 1 : 0
@@ -1199,6 +1301,7 @@ ShellRoot {
                  && box.activeOsd === ""
                  && !box.cliphistOpen
                  && !box.powerMenu
+                 && !box.keyboardLayoutOpen
                  && !box.polkitDialogOpen ? 1 : 0
         visible: opacity > 0
 
@@ -1235,6 +1338,7 @@ ShellRoot {
         width: box.implicitWidth - 16
         height: box.themePicker ? box.implicitHeight - 16 : 0
         opacity: box.themePicker
+                 && !box.keyboardLayoutOpen
                  && !notificationModule.active
                  && box.activeOsd === ""
                  && !box.polkitDialogOpen ? 1 : 0
