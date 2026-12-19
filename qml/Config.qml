@@ -71,6 +71,8 @@ Singleton {
       property bool cliphistFuzzySearch: false
       // Spotlight "?" mode template, %s is replaced by the url-encoded query
       property string webSearchUrl: "https://duckduckgo.com/?q=%s"
+      // Spotlight ">" mode template, %s is replaced by the url-encoded query
+      property string aiChatUrl: "https://chatgpt.com/?q=%s"
       // media feature scopes: "both" | "controlCenter" | "lockscreen" | "none"
       property string mediaCoverBackground: ""
       property string mediaMarqueeText: ""

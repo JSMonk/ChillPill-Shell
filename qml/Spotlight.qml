@@ -76,6 +76,14 @@ Item {
         return tpl.indexOf("%s") >= 0 ? tpl.split("%s").join(enc) : tpl + enc
     }
 
+    function aiChatUrl(q) {
+        const tpl = Config.aiChatUrl && Config.aiChatUrl.length > 0
+            ? Config.aiChatUrl : "https://chatgpt.com/"
+        return tpl.includes("%s")
+            ? tpl.split("%s").join(encodeURIComponent(q))
+            : tpl
+    }
+
     // the single row non-app modes put in the list (null = show nothing)
     readonly property var actionRow: {
         if (mode === "math") {
@@ -87,6 +95,11 @@ Item {
             if (modeArg === "") return { glyph: "?", name: "search the web", comment: "type a query", action: "none" }
             return { glyph: "?", name: modeArg, comment: webUrl(modeArg), action: "web" }
         }
+        if (mode === "ai") {
+          if (modeArg === "") return { glyph: "✦", name: "ask AI", comment: "type a prompt", action: "none" }
+          return { glyph: "✦", name: modeArg, comment: aiChatUrl(modeArg), action: "ai" }
+        }
+
         if (modeArg === "") return { glyph: "", name: "type a command", comment: "output is shown in this list", action: "none" }
         return { glyph: "", name: modeArg, comment: shellBusy ? "running…" : "run in " + Config.defaultTerminal, action: "run" }
     }
@@ -143,6 +156,9 @@ Item {
             closeRequested()
         } else if (row.action === "run") {
             runShell(modeArg)
+        } else if (row.action === "ai") {
+            Quickshell.execDetached(["xdg-open", aiChatUrl(modeArg)])
+            closeRequested()
         }
     }
 
