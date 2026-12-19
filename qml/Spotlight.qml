@@ -78,7 +78,7 @@ Item {
 
     function aiChatUrl(q) {
         const tpl = Config.aiChatUrl && Config.aiChatUrl.length > 0
-            ? Config.aiChatUrl : "https://chatgpt.com/"
+            ? Config.aiChatUrl : "https://chatgpt.com/?q=%s"
         return tpl.includes("%s")
             ? tpl.split("%s").join(encodeURIComponent(q))
             : tpl
