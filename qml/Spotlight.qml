@@ -50,7 +50,8 @@ Item {
         const c = searchQuery.charAt(0)
         if (c === "=") return "math"
         if (c === "?") return "web"
-        if (c === ">") return "shell"
+        if (c === "!") return "shell"
+        if (c === ">") return "ai"
         return "apps"
     }
     readonly property string modeArg: searchQuery.slice(1).trim()
@@ -388,7 +389,7 @@ Item {
                 onTextChanged: root.searchQuery = text
 
                 Text {
-                    text: "search apps, =math, ?web, >cmd"
+                    text: "search apps, =math, >ai, ?web, !cmd"
                     color: Theme.fg2
                     font: searchInput.font
                     anchors.verticalCenter: parent.verticalCenter
