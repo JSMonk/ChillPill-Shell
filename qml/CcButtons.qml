@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell.Io
 import PillBackend
 
 RowLayout {
@@ -18,6 +19,41 @@ RowLayout {
   property bool mediaAutoOpened: false
   property bool hasPlayer: false
   property real playerHeight: 0
+
+  // State is owned by a systemd user service so it survives Quickshell restarts.
+  property bool caffeinated: false
+
+  function refreshCaffeinateState() {
+    caffeinateStatusProc.running = false
+    caffeinateStatusProc.running = true
+  }
+
+  Process {
+    id: caffeinateStatusProc
+    command: ["/run/current-system/sw/bin/systemctl", "--user", "is-active", "caffeinator.service"]
+    running: false
+    stdout: StdioCollector {
+      onStreamFinished: {
+        root.caffeinated = text.trim() === "active"
+      }
+    }
+  }
+
+  Process {
+    id: caffeinateStartProc
+    command: ["/run/current-system/sw/bin/systemctl", "--user", "start", "caffeinator.service"]
+    running: false
+    onExited: root.refreshCaffeinateState()
+  }
+
+  Process {
+    id: caffeinateStopProc
+    command: ["/run/current-system/sw/bin/systemctl", "--user", "stop", "caffeinator.service"]
+    running: false
+    onExited: root.refreshCaffeinateState()
+  }
+
+  Component.onCompleted: refreshCaffeinateState()
 
   // the wifi panel lives in the cc box (see shell.qml), so just ask for a toggle
   signal wifiPanelToggleRequested()
@@ -77,32 +113,46 @@ RowLayout {
     }
   }
 
-  // silent notifications
+  // caffeinate / decaffeinate
   Rectangle {
-    id: dndBtn
+    id: caffeinateBtn
     implicitWidth: root.buttonWidth
     implicitHeight: root.buttonHeight
     radius: root.buttonRadius
     visible: root.controlCenterOpen && !root.mediaAutoOpened
-    color: notificationModule.dndEnabled
-    ? (dndHover.hovered ? Theme.chipHover(Theme.ccDndBg) : Theme.ccDndBg)
-    : (dndHover.hovered ? Theme.chipHover(root.buttonBgOff) : root.buttonBgOff)
-    scale: dndMouse.pressed ? 0.93 : 1.0
+    color: root.caffeinated
+      ? (caffeinateHover.hovered ? Theme.chipHover(Theme.ccActiveBg) : Theme.ccActiveBg)
+      : (caffeinateHover.hovered ? Theme.chipHover(root.buttonBgOff) : root.buttonBgOff)
+    scale: caffeinateMouse.pressed ? 0.93 : 1.0
     Behavior on color { ColorAnimation { duration: 150 } }
     Behavior on scale { NumberAnimation { duration: 80; easing.type: Easing.OutQuad } }
 
-    Text {
-      text: String.fromCodePoint(0xf1f6)
-      color: notificationModule.dndEnabled ? Theme.ccDndFg : root.buttonFgOff
+    RowLayout {
       anchors.centerIn: parent
-      font { family: Theme.nerdFontFamily; pixelSize: 13 }
+      spacing: 5 * root.dpi
+      Text {
+        // Font Awesome coffee cup glyph. State is distinguished by filled/outlined
+        // glyphs when available, with color as a reliable fallback.
+        text: root.caffeinated ? "\uf0f4" : "\uf7b6"
+        color: root.caffeinated ? Theme.ccActiveFg : root.buttonFgOff
+        font { family: Theme.nerdFontFamily; pixelSize: 14 }
+      }
     }
-    HoverHandler { id: dndHover }
+
+    HoverHandler { id: caffeinateHover }
     MouseArea {
-      id: dndMouse
+      id: caffeinateMouse
       anchors.fill: parent
       cursorShape: Qt.PointingHandCursor
-      onClicked: notificationModule.dndEnabled = !notificationModule.dndEnabled
+      onClicked: {
+        if (root.caffeinated) {
+          caffeinateStopProc.running = false
+          caffeinateStopProc.running = true
+        } else {
+          caffeinateStartProc.running = false
+          caffeinateStartProc.running = true
+        }
+      }
     }
   }
 
