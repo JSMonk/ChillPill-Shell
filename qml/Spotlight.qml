@@ -445,7 +445,7 @@ Item {
                         event.accepted = true
                     } else if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) {
                         // apps: long description, web: the full search url
-                        if (root.mode === "apps" || root.mode === "web") root.descShown = !root.descShown
+                        if (root.mode === "apps" || root.mode === "web" || root.mode === "ai") root.descShown = !root.descShown
                         event.accepted = true
                     } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
                         root.launchSelected()
@@ -523,7 +523,7 @@ Item {
                 // Tab wraps the description (or web url) over several lines inside this row
                 readonly property bool expanded: root.descShown && selected
                     && modelData.comment.length > 0
-                    && (root.mode === "apps" || root.mode === "web")
+                    && (root.mode === "apps" || root.mode === "web" || root.mode === "ai")
                 readonly property int wrapExtra: expanded ? Math.max(0, rowComment.implicitHeight - commentMetrics.height) : 0
 
                 // 6px of padding, but only once it really took more lines
