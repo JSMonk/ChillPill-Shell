@@ -135,7 +135,7 @@ RowLayout {
         // glyphs when available, with color as a reliable fallback.
 	text: "\uf0f4"
         color: root.caffeinated ? Theme.ccActiveFg : root.buttonFgOff
-        font { family: "FontAwesome" pixelSize: 14 }
+        font { family: "FontAwesome"; pixelSize: 14 }
       }
     }
 
