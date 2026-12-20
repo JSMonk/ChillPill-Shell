@@ -133,9 +133,9 @@ RowLayout {
       Text {
         // Font Awesome coffee cup glyph. State is distinguished by filled/outlined
         // glyphs when available, with color as a reliable fallback.
-        text: root.caffeinated ? "\uf0f4" : "\uf7b6"
+	text: "\uf0f4"
         color: root.caffeinated ? Theme.ccActiveFg : root.buttonFgOff
-        font { family: Theme.nerdFontFamily; pixelSize: 14 }
+        font { family: "FontAwesome" pixelSize: 14 }
       }
     }
 
