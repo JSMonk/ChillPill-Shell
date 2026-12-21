@@ -308,6 +308,8 @@ ShellRoot {
 
   PanelWindow {
     id: panelWindow
+    screen: Quickshell.screens.find(s => s.name === "eDP-1")
+           ?? Quickshell.screens[0]
     WlrLayershell.layer: WlrLayershell.Top
     WlrLayershell.keyboardFocus: (box.wifiPanelOpen || box.bluetoothPanelOpen || box.cliphistOpen || box.dashboard || box.spotlight || box.wallpaperSwitcherOpen || box.themePicker || box.powerMenu || box.polkitDialogOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None)
     implicitHeight: 885 * scale
