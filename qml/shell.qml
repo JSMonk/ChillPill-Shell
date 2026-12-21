@@ -27,6 +27,14 @@ ShellRoot {
     }
   }
 
+  Connections {
+    target: Quickshell
+    function onScreensChanged() {
+      console.log("Screens changed:", Quickshell.screens.map(s => s.name))
+      Quickshell.reload(true)
+    }
+  }
+
   IpcHandler {
       target: "cliphist"
       function toggle(): void { box.keyboardLayoutOpen = false; box.controlCenter = false; box.dashboard = false; box.cliphistOpen = !box.cliphistOpen; box.spotlight = false; box.wallpaperSwitcherOpen = false; box.powerMenu = false; box.themePicker = false }
